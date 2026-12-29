@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp slow-coloring bounds from a proper coloring"
+  description: >-
+    We bound the score of any proper coloring using singletons, pairs
+    and triples. We prove the resulting multipartite formula, the
+    maximum at each order from h to 3h for h nonempty colors, and two
+    ranges of the proposed k-tree upper bound.
+  authors: ["Manas Agarwal"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["Manas Agarwal"]
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C57", "05C15", "05C35"]
+
+sources:
+  - title: "Sharp slow-coloring bounds from a proper coloring"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-triples/blob/main/paper/Triples.tex"
+    location: "Theorems 1, 2 and 3, Lemma 5"
+    relationship: formalizes
+    note: "See automation for the roles of the human director and Codex."
+  - title: "Slow coloring of k-trees and of claw-free graphs"
+    authors: ["Dylan Ireland"]
+    type: paper
+    id: "https://hexagonmath.org/2612.07336"
+    location: "Question 7.1"
+    relationship: background
+    note: "Partial result on the k-tree question for specified orders."
+  - title: "A sharp threshold for minimum slow coloring of k-trees"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-clique-threshold/releases/tag/v1.0.0"
+    location: "Proper colorings and k-trees"
+    relationship: adapts
+    note: "Recursive k-tree definition and coloring argument."
+  - title: "Slow coloring of complete bipartite graphs with one fixed part"
+    authors: ["Manas Agarwal"]
+    type: paper
+    id: "https://github.com/lostden/slow-coloring-bipartite/releases/tag/v1.0.0"
+    location: "Game definitions"
+    relationship: adapts
+    note: "Strategy formulation used here with total scores."
+
+status:
+  scope: >-
+    The formalization covers the closed formula, compression, extremal
+    bound and witnesses, the vertex lemma and the two ranges of the
+    k-tree bound. Background, numerical experiments and discussion
+    of further questions are outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      prompting_notes: >-
+        The director requested new mathematical research, verified proofs,
+        manuscripts and dissemination. Codex selected the research questions.
+      tool_setup: >-
+        Literature searches, exact dynamic programs in Python, Lean 4,
+        Mathlib, Lake, local kernel replay and LaTeX.
+  notes: >-
+    Manas Agarwal directed this project. OpenAI Codex developed the arguments,
+    wrote the code and formal proofs and drafted the manuscript. Challenge.lean
+    has fifteen intentional placeholders outside the solution library.
+
+fidelity:
+  divergences: >-
+    Positions are finite sets of vertices of a symmetric loopless graph.
+    Score is the maximum of the attainable Lister guarantees Win. Limit
+    bounds twice the score. P and cap are doubled, F is undoubled, and
+    h is one more than k for KTree. Colors permits unused colors.
+    Nonempty classes are explicit in the order and density statements.
+    NoSquare requires a cross nonedge between disjoint independent pairs.
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Codex checked target types in separate Lean sessions, audited the axioms,
+    ran leanchecker, compared the mathematical statements with the manuscript
+    and ran finite computations. No independent human review is claimed.
+
+alignment:
+  namespace: "Triples"
+  statements:
+    - {source: "Unique game value", lean: "Triples.exists_score", module: "Triples.Value", status: "proved"}
+    - {source: "Max-min recurrence", lean: "Triples.recurrence", module: "Triples.Value", status: "proved"}
+    - {source: "Theorem 1, correction formula", lean: "Triples.closed_form", module: "Triples.Formula", status: "proved"}
+    - {source: "Theorem 1, cutoff", lean: "Triples.correction_zero", module: "Triples.Projection", status: "proved"}
+    - {source: "Theorem 1, upper bound", lean: "Triples.coloring_bound", module: "Triples.Score", status: "proved"}
+    - {source: "Theorem 1, exact value", lean: "Triples.exact_score", module: "Triples.Extremal", status: "proved"}
+    - {source: "Theorem 1, compression", lean: "Triples.compression", module: "Triples.Sharp", status: "proved"}
+    - {source: "Theorem 2, upper bound", lean: "Triples.order_bound", module: "Triples.Extremal", status: "proved"}
+    - {source: "Theorem 2, sharpness", lean: "Triples.sharp", module: "Triples.Sharp", status: "proved"}
+    - {source: "Lemma on adding one vertex", lean: "Triples.add_vertex", module: "Triples.Cone", status: "proved"}
+    - {source: "Theorem 3, even deficit", lean: "Triples.even_deficit", module: "Triples.Dense", status: "proved"}
+    - {source: "Theorem 3, even range", lean: "Triples.even_range", module: "Triples.Dense", status: "proved"}
+    - {source: "Theorem 3, odd range", lean: "Triples.odd_range", module: "Triples.Dense", status: "proved"}
+    - {source: "Corollary for k-trees, even range", lean: "Triples.tree_even", module: "Triples.Trees", status: "proved"}
+    - {source: "Corollary for k-trees, odd range", lean: "Triples.tree_odd", module: "Triples.Trees", status: "proved"}
+
+acknowledgements: "Lean and Mathlib"

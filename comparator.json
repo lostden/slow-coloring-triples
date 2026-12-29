@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Triples.Value",
+  "theorem_names": [
+    "Triples.exists_score",
+    "Triples.recurrence",
+    "Triples.closed_form",
+    "Triples.correction_zero",
+    "Triples.coloring_bound",
+    "Triples.exact_score",
+    "Triples.compression",
+    "Triples.order_bound",
+    "Triples.sharp",
+    "Triples.add_vertex",
+    "Triples.even_deficit",
+    "Triples.even_range",
+    "Triples.odd_range",
+    "Triples.tree_even",
+    "Triples.tree_odd"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1,0 +1,620 @@
+% XeLaTeX with Times New Roman, or pdfLaTeX.
+\documentclass[12pt,reqno,a4paper]{amsart}
+\usepackage{amsmath,amssymb,iftex,booktabs,pict2e}
+\usepackage[a4paper,textwidth=155mm,textheight=238mm,centering]{geometry}
+\ifXeTeX
+  \usepackage[no-math]{fontspec}
+  \IfFontExistsTF{Times New Roman}{
+    \setmainfont{Times New Roman}[SmallCapsFont={Times New Roman Bold}]}{}
+\else
+  \usepackage[T1]{fontenc}
+  \usepackage{mathptmx}
+\fi
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp slow-coloring bounds from a proper coloring},
+ pdfauthor={Manas Agarwal (project director)},pdfsubject={Graph coloring games}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\setlength{\emergencystretch}{1.8em}
+\raggedbottom
+\allowdisplaybreaks[1]
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\cs}[3]{K( #1,#2,#3 )}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\even}{\mathcal E}
+\newcommand{\score}{\sigma}
+\begin{document}
+\title[Sharp bounds for slow coloring]{Sharp slow-coloring bounds\\from a proper coloring}
+\author[Manas Agarwal]{Manas Agarwal\quad\textnormal{(project director)}}
+\address{Independent researcher, United States}
+\email{2manasagarwal@gmail.com}
+\date{29 December 2026}
+\subjclass[2020]{Primary 05C57, Secondary 05C15, 05C35}
+\keywords{slow coloring, sum-color cost, complete multipartite graph, $k$-tree}
+\thanks{Manas Agarwal directed this project. OpenAI Codex developed the proofs,
+wrote the Lean formalization and drafted the paper. Details are given in the final section.}
+
+\begin{abstract}
+The slow-coloring game on a complete multipartite graph has a closed
+formula when every part has size at most three. We show how to replace
+the classes of any proper coloring by singletons, pairs and triples
+without decreasing the score. This determines the largest score of
+an $h$-colorable graph of order $n$ for $h\le n\le3h$. With
+$q=\lfloor(n+h)/2\rfloor$, the answer is $q(q+1)/2$ plus the parity
+of $n+h$, with one additional point in seven cases. A strict
+inequality for graphs without induced four-cycles gives new cases of
+the proposed upper bound for $k$-trees. The proofs are formalized
+in Lean.
+\end{abstract}
+\maketitle
+
+\section{The results}
+
+In each round Lister marks a nonempty set $M$ of uncolored vertices
+and earns $\abs M$ points. Painter gives a new color to a nonempty
+independent set $I\subseteq M$. The game ends when every vertex has
+a color. Lister maximizes the score and Painter minimizes it.
+Write $\score(G)$ for the value, also called the sum-color cost.
+For a finite simple graph we have $\score(\varnothing)=0$ and
+\begin{equation}\label{eq:game}
+ \score(G)=\max_M\min_I\bigl(\abs M+\score(G-I)\bigr)
+\end{equation}
+when $G$ is nonempty.
+
+Consider two complete tripartite graphs on six vertices. With parts
+of sizes $2,2,2$ the score is 12. With parts of sizes $1,2,3$ it
+is 11. Add a fourth part of size three to both graphs. Their scores
+are now 23 and 22. If we add a second triple, the two scores agree
+at 37. We determine exactly how this effect depends on the sizes
+of all the parts.
+
+Let $T_j=j(j+1)/2$. For a complete multipartite graph with part
+sizes $n_1,\ldots,n_h$ and $n$ vertices, a lower bound due to
+Hehui Wu and an upper bound of Gutowski et al.\ give
+\[
+  n+\sum_{i<j}u_{n_i}u_{n_j}\ \le\ \score(G)
+  \le\ n+2\sum_{i<j}\sqrt{n_i n_j},
+  \qquad u_r=\max\{j:T_j\le r\}.
+\]
+See \cite[Section 5]{MPW} and \cite[Section 1, Corollary 1.2]{GK}.
+For parts of size at most two the score is the chromatic sum,
+by the result of Mahoney, Puleo and West on graphs of independence
+number at most two~\cite{MPW}. Triples already give qualitatively
+different play. For example, on a star with three leaves the score
+is 6, whereas marking everything in every round guarantees only 5.
+
+Write $\cs{x}{y}{z}$ for a complete multipartite graph with
+$x$ singleton parts, $y$ pairs and $z$ triples. Put
+\[
+ p=x+y+2z,\qquad d=y-x,\qquad
+ U(x,y,z)=T_p+T_y+F(d,z).
+\]
+To evaluate $F$, write $z=3b+r$ with $0\le r\le2$. Set $F(d,z)=0$
+if $d<b$. Otherwise write $d-b=2j+e$, with $e=0$ or $1$, and put
+\begin{equation}\label{eq:formula}
+ F(d,z)=jz+
+ \begin{cases}
+ b & e=0,\ r=0,1,\\
+ 0 & e=0,\ r=2,\\
+ 3b & e=1,\ r=0,\\
+ 2b+1 & e=1,\ r=1,2.
+ \end{cases}
+\end{equation}
+In particular $F$ requires a constant number of arithmetic operations.
+
+For an arbitrary proper coloring, give each nonempty class the
+following three counts and add them over the classes.
+\begin{equation}\label{eq:counts}
+\begin{array}{c|ccc}
+ \text{class size}& X&Y&Z\\ \hline
+ 1&1&0&0\\
+ 2j,\ j\ge1&j-1&1&0\\
+ 2j+1,\ j\ge1&j-1&0&1
+\end{array}
+\qquad
+ (x,y,z)=\sum_i (X(n_i),Y(n_i),Z(n_i)).
+\end{equation}
+Empty classes contribute zero. In particular a class of size six
+contributes two singletons and one pair.
+
+\begin{theorem}\label{th:compression}
+For every proper coloring with counts~\eqref{eq:counts},
+\[
+ \score(G)\le \score(\cs{x}{y}{z})=U(x,y,z).
+\]
+The correction $F(d,z)$ is positive exactly when $d>0$ and
+$1\le z\le 3d+1$.
+\end{theorem}
+
+For $\cs{x}{y}{z}$ the lower bound of Wu is $T_p+y$.
+The exact difference is $\binom y2+F(d,z)$. For one pair and no
+singletons the correction is one point for the first four positive
+values of $z$, then zero from the fifth triple on. Here are a few
+more values.
+\[
+\begin{array}{c|rrrrrrrrrrrr}
+d\backslash z&0&1&2&3&4&5&6&7&8&9&10&11\\ \hline
+1&0&1&1&1&1&0&0&0&0&0&0&0\\
+2&0&1&2&3&3&3&2&2&0&0&0&0\\
+3&0&2&3&4&5&5&6&5&5&3&3&0\\
+4&0&2&4&6&7&8&8&9&8&9&7&7
+\end{array}
+\]
+
+For the extremal question put
+\[
+ \even=\{(5,2),(8,3),(11,4),(14,5),(6,3),(9,4),(10,5)\}.
+\]
+Brackets around a statement denote its indicator.
+\begin{theorem}\label{th:max}
+Suppose $G$ has $n$ vertices and a partition into $h$ nonempty
+independent sets. Write $n+h=2q+\epsilon$, $\epsilon\in\{0,1\}$.
+Then
+\begin{equation}\label{eq:cap}
+ \score(G)\le T_q+\epsilon+[(n,h)\in\even].
+\end{equation}
+For each $h\le n\le3h$ this is the largest possible score, attained
+by a complete $h$-partite graph with every part of size at most three.
+\end{theorem}
+For $n\ge h$, every $h$-colorable graph admits such a partition
+by splitting classes. The examples attaining equality have
+chromatic number $h$ since a transversal of their parts is a clique.
+The restriction $n\le3h$ is needed for the stated construction.
+For instance at $(n,h)=(5,1)$ the right side is 6 and the largest
+score is 5.
+
+The final result concerns the proposed bound $(h+1)n/2$. When
+$n-h$ is even, the difference between $T_q$ and this bound is
+$T_{(n-h)/2-1}$ for $n>h$. For graphs with no induced four-cycle,
+a reply using two classes and a separate argument for singleton
+classes save enough points to prove the following result.
+
+\begin{theorem}\label{th:dense}
+Let $G$ have $n$ vertices and a proper coloring with $h$ nonempty
+classes.
+\begin{enumerate}
+\item If $n=h+2a$, $a\ge3$, and $G$ has no induced four-cycle, then
+\begin{equation}\label{eq:deficit}
+ \score(G)\le T_{h+a}-\max\{1,h-a\}.
+\end{equation}
+In particular $\score(G)\le (h+1)n/2$ when $h\ge T_a$.
+\item If $n=h+2a+1$ and $h\ge\max\{6,a(a-1)+1\}$, then
+$\score(G)\le(h+1)n/2$.
+\end{enumerate}
+\end{theorem}
+
+In particular both conclusions hold for $(h-1)$-trees. Such a graph
+starts with an $h$-clique. Each new vertex has as its earlier
+neighbors an $(h-1)$-clique. The new vertex can take a missing color,
+and the last vertex of an induced four-cycle would have two
+nonadjacent earlier neighbors on the cycle. This proves two ranges
+of the first part of Ireland's Question~7.1~\cite{Ireland}. The
+question for all orders remains open in this work. The second part,
+which asks about all $(h-1)$-degenerate graphs, has counterexamples
+for every $h\ge3$~\cite{AFTD}.
+
+\section{The correction term}
+
+The point of the formula is a choice between two replies. In a
+round with one mark on each pair and triple, Painter can turn a pair
+into a singleton, changing $d$ by $-2$, or turn a triple into a pair,
+changing $d$ by $1$. The following elementary identities express
+the two costs.
+
+\begin{lemma}\label{lem:F}
+For $d\in\mathbb Z$ and $z\ge0$,
+\begin{align}
+ 0&\le F(d+1,z)-F(d,z)\le z, \label{eq:dstep}\\
+ F(d,z)&\le z+F(d-2,z). \label{eq:pair}
+\end{align}
+For $z\ge1$ we also have
+\begin{align}
+ 0&\le F(d,z)-F(d-1,z-1)\le \max\{d,0\}, \label{eq:diag}\\
+ F(d+1,z-1)&\le F(d,z)+z-1, \label{eq:cross}\\
+ F(d,z)&=\max\bigl\{0,\min\{z+F(d-2,z),\notag\\[-3pt]
+ &\hspace{104pt}d+1-z+F(d+1,z-1)\}\bigr\}. \label{eq:choice}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+Equation~\eqref{eq:formula} has the equivalent form
+\begin{equation}\label{eq:short}
+ F(d,z)=
+ \begin{cases}
+ 0 & d\le0\ \text{or}\ z\ge3d+2,\\
+ d & z=3d,3d+1,\\
+ 2d-1 & z=3d-2,3d-1,\\
+ z+F(d-2,z) & 0\le z\le3d-3.
+ \end{cases}
+\end{equation}
+The cases are read in order. Indeed, for $d=b,b+1$ they give
+the two rows of remainders in~\eqref{eq:formula}, and for $d\ge b+2$
+the last line removes one copy of $z$. This proves the cutoff and
+$F(d,0)=0$. It also proves~\eqref{eq:pair}, since in the two middle
+lines $F(d,z)\le z$.
+
+For~\eqref{eq:dstep} we may take $d\ge0$. If $z\le3d-3$, subtracting
+the two last-line expressions reduces the claim to $d-2$. For the
+remaining cases the successive differences are as follows.
+\[
+\begin{array}{c|rrrrrrr}
+ z-3d&-2&-1&0&1&2&3,4&\ge5\\ \hline
+ F(d+1,z)-F(d,z)&2d-2&d&2d&d+1&2d+1&d+1&0
+\end{array}
+\]
+Only columns with $z\ge0$ are used. Each entry lies in $[0,z]$.
+
+For~\eqref{eq:diag} take $d\ge1$. If $1\le z\le3d-5$, the
+difference is one plus the difference with $d$ replaced by $d-2$.
+Otherwise, the difference is $d-1$ at $z=3d-4$, is $d$ from
+$3d-3$ through $3d+1$, and is zero thereafter, restricting as
+always to positive $z$. These calculations prove both inequalities
+by induction.
+
+When $z\le3d+1$, the second entry in the minimum in~\eqref{eq:choice}
+is $d+F(d-1,z-1)$. By~\eqref{eq:diag} it is at least $F(d,z)$,
+and this same substitution gives~\eqref{eq:cross}. For
+$3d-2\le z\le3d+1$ the second entry equals $F(d,z)$, while below
+that interval the first entry equals $F(d,z)$. Finally, for
+$z\ge3d+2$ and $d\ge0$, the value $F(d+1,z-1)$ is at most $2d+1$,
+which is at most both $z-1$ and $z-d-1$. For $d<0$ this value is
+zero. This proves~\eqref{eq:cross} and~\eqref{eq:choice}.
+\end{proof}
+
+\section{Compressing the classes}
+
+Assign a position the number $U=U(x,y,z)$ obtained from its currently
+uncolored classes. In particular the empty position has value zero.
+Call the decrease of $U$ in a reply its \emph{drop}. An upper bound
+follows if some reply always has drop at least the number $m$ of
+marks. A lower bound follows if Lister can always make every reply
+have drop at most $m$. Both statements follow by summing over play.
+
+Write $f=F(d,z)$. The following table gives the drops for the short
+moves. A row with two possible class sizes denotes two moves with
+the same change in the counts. All formulas follow by subtraction
+using $T_p-T_{p-1}=p$.
+\begin{equation}\label{eq:moves}
+\begin{array}{cccl}
+\text{old size}&\text{taken}&\text{drop}&\text{lower bound}\\ \hline
+ 1&1&p+f-F(d+1,z)&x+y+z\\
+ 2&1&y+f-F(d-2,z)&y\\
+ \text{odd }\ge3&1&x+2z-1+f-F(d+1,z-1)&x+z\\
+ \text{even }\ge4&1&y+f-F(d,z+1)&\min\{x,y\}\\
+ 2&2&p+y+f-F(d-1,z)&p+y\\
+ 3&2&p+f-F(d-1,z-1)&p\\
+ \ge4&2&p+f-F(d+1,z)&x+y+z\\
+ 3&3&2p-1+f-F(d,z-1)&2p-z\\
+ 4&3&p+y+f-F(d-1,z)&p+y
+\end{array}
+\end{equation}
+The last column follows from Lemma~\ref{lem:F}. In the fourth row,
+for example, $F(d,z+1)\le F(d-1,z)+\max\{d,0\}\le f+\max\{d,0\}$.
+In the eighth row we use $F(d,z-1)\le F(d+1,z-1)\le f+z-1$.
+The four one-vertex rows show that every drop can only increase
+as more vertices of that class are taken.
+
+\subsection*{The lower bound}
+Let the graph be $\cs{x}{y}{z}$. Every reply lies in a single
+class. It is enough to consider replies taking all its marks,
+since taking fewer only decreases the drop.
+
+If $f=0$, mark all singletons, both vertices in each pair and
+two in each triple. This gives $p+y$ marks. Rows one, five and
+six of~\eqref{eq:moves} show that no drop exceeds $p+y$.
+If $f>0$, there is at least one pair and one triple. Mark one vertex
+in each of them and none of the singletons. The inequalities
+\[
+ f\le z+F(d-2,z),\qquad
+ f\le d+1-z+F(d+1,z-1)
+\]
+from~\eqref{eq:choice} make both drops at most $y+z$. This gives
+the lower bound in Theorem~\ref{th:compression}.
+
+\subsection*{Longer moves}
+Return to an arbitrary graph with its fixed coloring. We will use
+only replies in a single color class for the upper bound. The
+number of uncolored vertices is at most $2x+2y+3z=2p-z$.
+If a class has $r$ marks on $s$ uncolored vertices, then
+\begin{equation}\label{eq:slack}
+ m+s-r\le 2p-z.
+\end{equation}
+
+First, taking three vertices in an odd class of size at least five
+gives a drop of
+\[
+ 2p-2-y+f-F(d+2,z-1)\ge 2p-y-2z\ge p.
+\]
+Here~\eqref{eq:dstep} and~\eqref{eq:cross} together bound the
+increase of $F$ by $2z-2$.
+
+Next, suppose that $r=4$. Taking all four suffices. For
+$s=4$ the drop is $2p-1+y$, and for $s=5$ it is the same as
+the eighth row of~\eqref{eq:moves}. For $s\ge6$ the drop is
+$2p-1+f-F(d+2,z)\ge 2p-1-z$ by~\eqref{eq:pair}. Use
+\eqref{eq:slack} in this last case.
+
+Finally, when $r\ge5$, taking five always gives a drop of at least
+$2p-z$. Here are the four expressions.
+\[
+\begin{array}{c|l}
+ s&\text{drop for five}\\ \hline
+ 5&3p-3+f-F(d+1,z-1)\\
+ 6&2p-1+y\\
+ \text{odd }\ge7&3p-4-y+f-F(d+3,z-1)\\
+ \text{even }\ge8&2p-1+y+f-F(d+2,z+1)
+\end{array}
+\]
+In the first row use~\eqref{eq:cross} and $p\ge3$. In the second
+$y\ge1$. In the third, \eqref{eq:pair} and~\eqref{eq:cross} give
+$F(d+3,z-1)\le f+2z-2$, and $x\ge2$. In the fourth,
+$F(d+2,z+1)\le z+1+f+\max\{d,0\}$. Since $x\ge3$, this suffices
+when $y\ge2$. If $y=1$, then $d+2\le0$ and the last correction
+vanishes.
+
+\subsection*{Finding a reply}
+Suppose every marked class, taken in full on its marks, has drop
+less than $m$. We bound $m$ repeatedly, each time using the
+previous bound to exclude further marks.
+\begin{enumerate}
+\item Every class has at most three marks, and a triple has at most
+two. Thus a class has at most $X+2Y+2Z$ marks, giving $m\le p+y$.
+This rules out two marks in a pair and three in a class of size four.
+\item The count per class is now at most $X+Y+2Z$, so $m\le p$.
+This rules out two marks in a triple and three in any larger odd class.
+\item Each class has at most $X+Y+Z$ marks. Thus $m\le x+y+z$.
+This rules out marks on singletons and two or more marks in any
+class of size at least four.
+\end{enumerate}
+We are left with one mark per marked class, all of size at least
+two, and $m\le y+z$. If a pair is marked, the second row
+of~\eqref{eq:moves} gives $m>y$, so an odd class is marked too.
+By~\eqref{eq:choice}, one of those two replies has drop at least
+$y+z$, a contradiction.
+
+Every remaining marked even class has size at least four, hence
+uses one unit of $x$ as well as one of $y$. Thus $m\le x+z$,
+which excludes any marked odd class by the third row. Now
+$m\le\min\{x,y\}$ and the fourth row gives the last contradiction.
+This completes the proof of Theorem~\ref{th:compression}.
+
+\section{Maximizing over all colorings}
+
+\begin{proof}[Proof of Theorem~\ref{th:max}]
+The counts of a coloring with $h$ nonempty classes satisfy
+\[
+ n+h=2x+3y+4z,\qquad y+z\le h\le x+y+z.
+\]
+In fact each class of size $s$ contributes $s+1$ to the first
+sum. Hence $\epsilon$ is the parity of $y$. By~\eqref{eq:pair},
+\[
+ f=F(y-x,z)\le \lceil y/2\rceil z.
+\]
+We compare $U$ with $T_q$ separately for the two parities.
+
+If $y=2j$ then $q=p+j$, and
+\begin{equation}\label{eq:even}
+ T_q-U=jx+2jz+\tfrac12j(j-1)-f
+ \ \ge\ j(x+z)+\tfrac12j(j-1).
+\end{equation}
+This proves the upper bound for even $y$.
+
+If $y=2j+1$ we again have $q=p+j$, but now
+\begin{align*}
+ U-T_q
+ &=1+\tfrac12 j(3-j)-jx-2jz+f\\
+ &\le 1+\tfrac12 j(3-j)-jx-(j-1)z.
+\end{align*}
+This is at most one if $j\ge3$. When $j=2$ it can exceed one
+only for $x=z=0$. When $j=1$ it can exceed one only for $x=0$,
+and then $f=F(3,z)\le z+F(1,z)\le z+1$ excludes $z\ge2$.
+Finally, when $j=0$ the excess is $1+F(1-x,z)$. By
+Theorem~\ref{th:compression} it exceeds one only when $x=0$ and
+$1\le z\le4$.
+
+In each case still possible, $x=0$ forces the original classes
+to be pairs and triples. Direct substitution gives $U=T_q+2$
+in the following cases, which exhaust the list.
+\[
+\begin{array}{c|c|l}
+ y&z&(n,h)\\ \hline
+ 1&1,2,3,4&(5,2),(8,3),(11,4),(14,5)\\
+ 3&0,1&(6,3),(9,4)\\
+ 5&0&(10,5)
+\end{array}
+\]
+The complete multipartite graphs with those parts give equality.
+For the other cases with $h\le n\le3h$, choose
+\[
+ y=\epsilon,\qquad z=\floor{(n-h)/2},\qquad x=h-y-z.
+\]
+These counts are nonnegative. The graph $\cs{x}{y}{z}$ has $n$
+vertices, $h$ parts and $p=q$. Its score is at least $T_q+\epsilon$
+by Theorem~\ref{th:compression}, as required.
+\end{proof}
+
+\section{Graphs without an induced four-cycle}
+
+To prove the even case of Theorem~\ref{th:dense}, we first handle
+colorings with no singletons. We then restore singleton classes
+one at a time. For this step a bound in terms of the score itself
+is especially useful.
+
+\begin{lemma}\label{lem:vertex}
+For any vertex $v$ of a graph $G$ and integers $B,q$ with $q\ge1$,
+\[
+ \score(G-v)\le B<T_q\quad\Longrightarrow\quad
+ \score(G)\le B+q.
+\]
+\end{lemma}
+\begin{proof}
+Induct on the order of $G$, allowing $B$ and $q$ to vary. Let $m$
+be the number of marks. If $v$ is marked and $m\le q$, color $v$
+alone, which suffices even when $G$ has just one vertex.
+
+Otherwise the set of marks off $v$ is nonempty. Let $l$ be its
+size. By~\eqref{eq:game} Painter has a reply $I$ among these
+marks leaving $\score(G-v-I)\le B-l$. If $v$ was unmarked,
+use induction with $B-l$ and $q$ on $G-I$. This pays for $m=l$.
+If $v$ was marked, then $l=m-1\ge q$ and
+$0\le B-l<T_q-q=T_{q-1}$, so $q\ge2$. Apply induction with $B-l$
+and $q-1$. This pays for the extra mark.
+\end{proof}
+
+\begin{lemma}\label{lem:allodd}
+Suppose every class is odd of size at least three, $n=h+2a$
+with $a\ge3$, and $G$ has no induced four-cycle. Then
+$\score(G)<T_{h+a}$.
+\end{lemma}
+\begin{proof}
+Here $y=0$, $z=h$, $x+z=a$, $p=h+a=x+2z$ and $n=2p-z$.
+Thus $U=T_p$. If $z=1$ then $G$ is independent, so its score is
+$n=2a+1<T_{a+1}$. Hence take $z\ge2$.
+
+Suppose the score is $T_p$. In an optimal first move, every reply
+has drop at most $m$, by~\eqref{eq:game} and the coloring bound
+on the remaining vertices. We show that this forces exactly two
+marks in every class and every class to be a triple.
+
+Five marks in one class are impossible. In the two odd rows of
+the table for five the lower bounds on the drop exceed $2p-z$ by
+at least $p-2$ and $x+z-2$, respectively. Taking three in a
+triple or four in a class of size five gives drop $2p-1>n$.
+Taking four in a larger odd class has drop at least $2p-1-z=n-1$
+and leaves at least three unmarked vertices there if the class
+had exactly four marks. For three marks in an odd class of size
+at least five we have $x\ge1$, so the drop is
+\[
+ 2p-2-F(2-x,z-1)\ \ge\ 2p-2-(z-1)=n-1.
+\]
+This also exceeds $m$ since two vertices are unmarked.
+
+Thus each class has at most two marks. If all have at most one,
+then $m\le z$ and any marked class gives a drop of
+$p-1-F(1-x,z-1)\ge p-2>z$, using $x+z\ge3$.
+Taking two in one class gives drop $p$ by~\eqref{eq:moves},
+since in a class of size at least five we have $x\ge1$.
+It follows that $x+2z=p\le m\le2z$. Hence $x=0$, $z=a\ge3$,
+and all classes are triples with exactly two marks.
+
+Take two classes. The four marked vertices in them cannot have
+all four cross edges, since these would induce a four-cycle.
+Color the endpoints of a missing cross edge. The new counts are
+$(0,2,z-2)$, so the drop is
+\[
+ 2p-4-F(2,z-2)\ \ge\ 2p-4-(z-2)>p=m.
+\]
+This is the desired contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:dense}]
+Let $n=h+2a$ with $a\ge3$. We prove~\eqref{eq:deficit} by
+induction on $h$. If there are no singleton classes, write $y=2j$.
+Then $h=2j+z$ and $h-a=j-x$. For $j\ge1$ the last expression
+in~\eqref{eq:even} is at least $j$ if $x+z\ge1$. If $x=z=0$,
+then $j=a\ge3$ so $j(j-1)/2\ge j$. These estimates suffice
+because $\max\{1,h-a\}\le j$. For $j=0$ use Lemma~\ref{lem:allodd}.
+
+If there is a singleton class, delete its vertex $v$. Induction gives
+\[
+ \score(G-v)\le T_{h+a-1}-\max\{1,h-a-1\}<T_{h+a-1}.
+\]
+Restoring $v$ costs at most $h+a-1$ by Lemma~\ref{lem:vertex}.
+The deficit from $T_{h+a}$ therefore grows by at least one,
+proving~\eqref{eq:deficit}. Since
+$T_{h+a}-(h+1)n/2=a(a-1)/2$, the claimed range follows for $h\ge T_a$.
+
+For $n=h+2a+1$ and $h\ge6$ none of the exceptional pairs in
+Theorem~\ref{th:max} occur. Thus $\score(G)\le T_{h+a}+1$, and
+$(h+1)n-2(T_{h+a}+1)=h-a(a-1)-1$. This proves the second part.
+\end{proof}
+
+\section{Verification and further questions}
+
+Theorem~\ref{th:max} leaves open what replaces~\eqref{eq:cap} when
+$n>3h$. At $n=3h+1$, for example, at least one class must have size
+four or larger. Splitting a class as in~\eqref{eq:counts} can then
+increase the number of classes. A different estimate would also be
+useful for extending Theorem~\ref{th:dense} to larger $n-h$.
+
+\subsection*{Formal proofs}
+The \href{https://github.com/lostden/slow-coloring-triples/tree/v1.0.0}{project repository}
+contains the Lean 4.35.0 proofs, with Mathlib. The predicate
+\texttt{Win} says that Lister can guarantee a given total. In the
+namespace \texttt{Triples}, \texttt{exists\_score} and
+\texttt{recurrence} establish the unique value and~\eqref{eq:game}.
+Integer expressions for $T$, $U$ and the right side of~\eqref{eq:cap}
+are doubled to avoid fractions. The correction $F$ is undoubled.
+
+The declarations \texttt{closed\_form}, \texttt{correction\_zero},
+\texttt{coloring\_bound}, \texttt{exact\_score} and
+\texttt{compression} give Theorem~\ref{th:compression}.
+Theorem~\ref{th:max} is \texttt{order\_bound} and \texttt{sharp},
+including actual finite graphs attaining the bound.
+Lemma~\ref{lem:vertex} is \texttt{add\_vertex}. Theorem~\ref{th:dense}
+is \texttt{even\_deficit}, \texttt{even\_range} and
+\texttt{odd\_range}, with \texttt{tree\_even} and \texttt{tree\_odd}
+for the application. The fifteen targets use only propositional
+extensionality, classical choice and quotient soundness among the
+standard axioms.
+
+\subsection*{Numerical checks}
+The separate program \texttt{verify.py} computes scores on part
+sizes directly. For each possible continuation value $u$, Lister
+can put in each part the largest number of marks for which taking
+all of them leaves value at least $u$. This suffices because
+deleting more vertices cannot raise the score. Optimizing over
+$u$ gives the value in~\eqref{eq:game}. The program also tries all
+mark and reply sizes through order ten as a check. It tests the
+bounds for all 28,628 nonempty integer partitions through order 30,
+the 330 maxima in the range of Theorem~\ref{th:max} in that sample, and the
+exact formula for 12,340 profiles of up to 40 nonempty parts of size
+at most three. No computed values enter the proofs.
+
+\subsection*{Research process}
+Manas Agarwal set the research objective and directed the project.
+\mbox{OpenAI Codex} (GPT-6) selected the questions, searched the literature,
+developed the arguments, wrote the code and formal proofs, and drafted
+the paper. The definitions of the game and of a $k$-tree draw on
+the companion formalizations in~\cite{fixed,dense}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{AFTD}
+AFTD, \emph{Slow coloring of $k$-degenerate graphs can cost more
+than $(k+2)n/2$ for every $k\ge2$},
+\href{https://rainwangphy.github.io/aftd-platform/blog/2026-12-27-op-4562-3/}{OP-4562},
+27 December 2026.
+
+\bibitem{dense}
+M.~Agarwal (project director), \emph{A sharp threshold for minimum slow coloring of $k$-trees},
+preprint and Lean formalization, 2026.
+\href{https://github.com/lostden/slow-coloring-clique-threshold/releases/tag/v1.0.0}{Version 1.0.0}.
+
+\bibitem{fixed}
+M.~Agarwal (project director), \emph{Slow coloring of complete bipartite
+graphs with one fixed part}, preprint and Lean formalization, 2026.
+\href{https://github.com/lostden/slow-coloring-bipartite/releases/tag/v1.0.0}{Version 1.0.0}.
+
+\bibitem{GK}
+G.~Gutowski, T.~Krawczyk, K.~Maziarz, D.~B.~West,
+M.~Zaj\k{a}c and X.~Zhu, The slow-coloring game on sparse graphs:
+$k$-degenerate, planar, and outerplanar,
+\emph{J. Combin.} \textbf{12} (2021), 283--302.
+\href{https://doi.org/10.4310/JOC.2021.v12.n2.a6}{doi:10.4310/JOC.2021.v12.n2.a6}.
+Numbering follows \href{https://arxiv.org/abs/1801.06754v4}{arXiv:1801.06754v4}.
+
+\bibitem{Ireland}
+D.~Ireland, \emph{Slow coloring of $k$-trees and of claw-free graphs},
+2026. \href{https://hexagonmath.org/2612.07336}{Hexagon 2612.07336}.
+\href{https://github.com/dylanireland/slow-coloring-k-trees/blob/c88435031cfe20d1ff9ea1686033e8ff8d42e32e/paper.tex}{Source consulted}.
+
+\bibitem{MPW}
+T.~Mahoney, G.~J.~Puleo and D.~B.~West, Online sum-paintability:
+the slow-coloring game, \emph{Discrete Math.} \textbf{341} (2018),
+1084--1093. \href{https://doi.org/10.1016/j.disc.2018.01.001}{doi:10.1016/j.disc.2018.01.001}.
+See also the \href{https://dwest.web.illinois.edu/pubs/slowcol.pdf}{authors' manuscript}.
+
+\end{thebibliography}
+\end{document}

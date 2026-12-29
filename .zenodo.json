@@ -1,0 +1,22 @@
+{
+  "title": "Sharp slow-coloring bounds from a proper coloring",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Agarwal, Manas",
+      "affiliation": "Independent researcher, United States",
+      "orcid": "0009-0008-1841-3619"
+    }
+  ],
+  "description": "<p>A reduction of the slow-coloring game to singletons, pairs and triples yields an exact multipartite formula and a sharp extremal theorem for each h between n/3 and n. We also prove two ranges of the proposed bound for k-trees.</p><p>Manas Agarwal directed the research. OpenAI Codex (GPT-6) developed the results, wrote the formal proofs and code, and drafted the manuscript.</p>",
+  "license": "Apache-2.0",
+  "keywords": [
+    "slow-coloring",
+    "multipartite-graphs",
+    "combinatorial-games",
+    "graph-theory",
+    "lean4",
+    "mathlib"
+  ],
+  "version": "1.0.0"
+}
